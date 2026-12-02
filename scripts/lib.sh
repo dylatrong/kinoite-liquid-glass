@@ -33,6 +33,11 @@ KVANTUM_BASE_BRANCH="${KVANTUM_BASE_BRANCH:-6.10}"
 # Flatpak apps to leave on Fedora's runtime when migrating KDE apps to Flathub.
 MIGRATE_EXCLUDE="${MIGRATE_EXCLUDE:-com.obsproject.Studio}"
 
+# Where turn-off.sh keeps your MacTahoe panel layout so turn-on.sh can restore it.
+STATE_DIR="${XDG_STATE_HOME:-$HOME/.local/state}/kinoite-liquid-glass"
+PANEL_LAYOUT="$HOME/.config/plasma-org.kde.plasma.desktop-appletsrc"
+PANEL_SETTINGS="$HOME/.config/plasmashellrc"
+
 info() { printf '\033[1;34m::\033[0m %s\n' "$*"; }
 ok()   { printf '\033[1;32m ✓\033[0m %s\n' "$*"; }
 warn() { printf '\033[1;33m !\033[0m %s\n' "$*" >&2; }
@@ -82,6 +87,24 @@ clone_or_update() {
     tb git clone --quiet "$url" "$dir"
   fi
   tb git -C "$dir" checkout --quiet --detach "$ref"
+}
+
+# Swap in a saved panel layout: restore_layout <appletsrc> [plasmashellrc]
+# Plasma has to be stopped while the files are replaced, or it writes its old layout back on exit.
+restore_layout() {
+  local layout="$1" settings="${2:-}"
+  [[ -f "$layout" ]] || die "Layout file not found: $layout"
+  if systemctl --user is-active --quiet plasma-plasmashell; then
+    systemctl --user stop plasma-plasmashell
+    cp "$layout" "$PANEL_LAYOUT"
+    [[ -n "$settings" && -f "$settings" ]] && cp "$settings" "$PANEL_SETTINGS"
+    systemctl --user start plasma-plasmashell
+  else
+    kquitapp6 plasmashell || true
+    cp "$layout" "$PANEL_LAYOUT"
+    [[ -n "$settings" && -f "$settings" ]] && cp "$settings" "$PANEL_SETTINGS"
+    kstart plasmashell >/dev/null 2>&1
+  fi
 }
 
 notify() {

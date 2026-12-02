@@ -103,6 +103,19 @@ All scripts read these environment variables, e.g. `THEME_VARIANT=Light ./script
 | `KVANTUM_BASE_BRANCH` | `6.10` | Flathub recipe used when building Kvantum for newer runtimes |
 | `DOCK_HIDING` | *(unchanged)* | `none`, `autohide`, `dodgewindows` or `windowsbelow` (used by `04-apply.sh`) |
 
+## Turn it off (and back on) without uninstalling
+
+```bash
+./scripts/turn-off.sh     # back to Breeze Dark; nothing is deleted
+./scripts/turn-on.sh      # everything comes back, including your panel layout
+```
+
+`turn-off.sh` saves your current panels, switches to Breeze Dark and KWin's normal blur, puts GTK apps back on Breeze, stops Flatpaks from forcing MacTahoe and Kvantum, and pauses the update check.
+It keeps the theme files, the layered packages and your Glass settings, so turning it back on takes seconds. There's no rebuild and no reboot, unless KWin was updated in the meantime, and `turn-on.sh` tells you if so.
+
+- **Your old panels:** add `--restore-layout <file>` to `turn-off.sh`, e.g. the `~/plasma-layout-backup-*.appletsrc` file saved by `04-apply.sh --reset-layout`.
+- **Breeze Light:** run `RESTORE_LNF=org.kde.breeze.desktop ./scripts/turn-off.sh`.
+
 ## Uninstall
 
 ```bash
